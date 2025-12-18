@@ -1,22 +1,23 @@
-# Bước 1: Build ứng dụng bằng Maven
-FROM maven:3.9.6-eclipse-temurin-17 AS build
+# Bước 1: Build ứng dụng bằng Maven và Java 21
+FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copy các file cấu hình maven và mã nguồn
+# Copy toàn bộ mã nguồn vào container
 COPY . .
 
-# Thực hiện build file jar (bỏ qua chạy thử test để nhanh hơn)
+# Chạy lệnh build để tạo file jar
 RUN ./mvnw clean package -DskipTests
 
-# Bước 2: Chạy ứng dụng với JRE nhẹ hơn
-FROM eclipse-temurin:17-jre-jammy
+# Bước 2: Chạy ứng dụng với JRE 21 cho nhẹ
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-# Copy file jar đã build từ bước trước sang (giả sử file jar nằm trong target/)
-COPY --from=build /app/target/*.jar app.jar
+# Copy file jar từ bước build sang. 
+# Dựa trên pom.xml, tên file sẽ là webbanhang-0.0.1-SNAPSHOT.jar
+COPY --from=build /app/target/webbanhang-0.0.1-SNAPSHOT.jar app.jar
 
-# Cổng mặc định của Spring Boot
+# Mở cổng 8080 (cổng mặc định của Spring Boot)
 EXPOSE 8080
 
-# Lệnh khởi chạy ứng dụng
+# Lệnh khởi chạy
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -4,7 +4,8 @@ WORKDIR /app
 
 # Copy toàn bộ mã nguồn vào container
 COPY . .
-
+# Thêm dòng này để cấp quyền thực thi cho file mvnw
+RUN chmod +x ./mvnw
 # Chạy lệnh build để tạo file jar
 RUN ./mvnw clean package -DskipTests
 
